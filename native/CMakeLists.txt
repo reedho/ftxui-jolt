@@ -24,8 +24,8 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# The commit this shim was written and tested against (v7.0.3 + 23).
-set(FTXUI_JOLT_GIT_TAG "98396ae02f921a3018a7f40fb4e9deaf03dfa7b6")
+# The commit this shim was written and tested against (v7.0.3 + 79).
+set(FTXUI_JOLT_GIT_TAG "3008fc004d317e50932c0178876b0021a9a88411")
 
 set(FTXUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(FTXUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)

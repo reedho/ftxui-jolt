@@ -263,6 +263,35 @@
       (is (true? @open))
       (is (str/includes? (ui/render-text s 10 2) "hidden")))))
 
+;; A dropdown's open state is a controlled prop like :show: the frame pulls the
+;; widget back to whatever the prop says. The shim binds DropdownOption::open,
+;; which FTXUI ignored until its pull request 1367, so this guards the
+;; FTXUI pin in native/CMakeLists.txt.
+(deftest dropdown-honours-its-open-prop
+  (let [open (atom true)
+        app  (fn [] [:dropdown {:entries ["one" "two"] :selected 0 :open @open}])]
+    (with-screen [s app]
+      (let [t (ui/render-text s 16 7)]
+        (is (str/includes? t "↓") ":open true opens it")
+        (is (str/includes? t "two") "the panel lists every entry"))
+      (reset! open false)
+      (let [t (ui/render-text s 16 7)]
+        (is (str/includes? t "→") ":open false closes it")
+        (is (not (str/includes? t "↓"))))
+      (testing "the prop drives it back open"
+        (reset! open true)
+        (is (str/includes? (ui/render-text s 16 7) "↓"))))))
+
+(deftest dropdown-open-prop-reverts-a-user-open
+  (let [open (atom false)
+        app  (fn [] [:dropdown {:entries ["one" "two"] :selected 0 :open @open}])]
+    (with-screen [s app]
+      (is (not (str/includes? (ui/render-text s 16 7) "↓")))
+      (ui/send-key! s :return)
+      (is (not (str/includes? (ui/render-text s 16 7) "↓"))
+          ":open false is restored on the next frame, the widget does not stick open")
+      (is (false? @open) "and it never fires an :open change of its own"))))
+
 (deftest errors-propagate-out-of-callbacks
   (testing "a throwing handler"
     (let [app (fn [] (ascii-button "b" #(throw (ex-info "boom" {}))))]
